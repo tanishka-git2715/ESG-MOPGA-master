@@ -11,7 +11,7 @@ from metrics.performance import compute_hypervolume, compute_igd, compute_spacin
 from utils.visualization import plot_pareto_fronts
 
 # Experiment Configuration
-PROBLEMS = ["zdt1", "zdt2", "zdt3", "zdt4", "uf1", "uf2", "uf3", "uf4"] 
+PROBLEMS = ["uf1", "uf2", "uf3", "uf4", "uf5", "uf6", "uf7", "uf8", "uf9", "uf10"] 
 ALGORITHMS = {
     "MOPGA": run_mopga,
     "NSGA-II": run_nsga2,
@@ -92,7 +92,12 @@ def run_experiment(problems=PROBLEMS, algorithms=ALGORITHMS, pop_size=POP_SIZE, 
             
         # Visualization for the current problem
         plot_path = os.path.join(RESULTS_DIR, f"{prob_name}_pareto.png")
-        plot_pareto_fronts(prob_name.upper(), problem_results, save_path=plot_path)
+        true_front = None
+        try:
+            true_front = problem.pareto_front()
+        except:
+            pass
+        plot_pareto_fronts(prob_name.upper(), problem_results, true_front=true_front, save_path=plot_path)
 
     # Save summary to CSV
     df = pd.DataFrame(summary)

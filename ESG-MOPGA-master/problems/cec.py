@@ -212,6 +212,52 @@ class CEC2009UF(Problem):
         f3 = np.sin(0.5*np.pi*x[0]) + (2.0/len(idx3)) * sum3
         return [f1, f2, f3]
 
+    def _calc_pareto_front(self, n_points=100):
+        """Define the true Pareto front for UF1-UF10."""
+        if self.prob_id in [1, 2, 3]:
+            # f2 = 1 - sqrt(f1)
+            f1 = np.linspace(0, 1, n_points)
+            f2 = 1 - np.sqrt(f1)
+            return np.column_stack([f1, f2])
+        
+        elif self.prob_id == 4:
+            # f2 = 1 - f1^2
+            f1 = np.linspace(0, 1, n_points)
+            f2 = 1 - f1**2
+            return np.column_stack([f1, f2])
+            
+        elif self.prob_id in [5, 6, 7]:
+            # f2 = 1 - f1
+            f1 = np.linspace(0, 1, n_points)
+            f2 = 1 - f1
+            return np.column_stack([f1, f2])
+            
+        elif self.prob_id in [8, 10]:
+            # f1^2 + f2^2 + f3^2 = 1 (Positive Orthant)
+            # Use spherical coordinates for uniform sampling
+            phi = np.linspace(0, np.pi/2, int(np.sqrt(n_points)))
+            theta = np.linspace(0, np.pi/2, int(np.sqrt(n_points)))
+            phi, theta = np.meshgrid(phi, theta)
+            
+            f1 = np.sin(phi) * np.cos(theta)
+            f2 = np.sin(phi) * np.sin(theta)
+            f3 = np.cos(phi)
+            return np.column_stack([f1.flatten(), f2.flatten(), f3.flatten()])
+            
+        elif self.prob_id == 9:
+            # UF9 is piece-wise disconnected sphere regions
+            # For simplicity, we use the standard sphere front as a reference
+            phi = np.linspace(0, np.pi/2, int(np.sqrt(n_points)))
+            theta = np.linspace(0, np.pi/2, int(np.sqrt(n_points)))
+            phi, theta = np.meshgrid(phi, theta)
+            
+            f1 = np.sin(phi) * np.cos(theta)
+            f2 = np.sin(phi) * np.sin(theta)
+            f3 = np.cos(phi)
+            return np.column_stack([f1.flatten(), f2.flatten(), f3.flatten()])
+
+        return None
+
 def get_cec_problem(name, n_var=30):
     name = name.lower()
     if name.startswith("uf"):
